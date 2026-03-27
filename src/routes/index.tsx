@@ -1,87 +1,258 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { startTransition, useEffect, useState } from 'react'
+import { useServerFn } from '@tanstack/react-start'
+import { listTournaments } from '#/lib/analog/metadata'
+import type { AnalogResult, BacktestResult, TournamentId } from '#/lib/analog/types'
+import { runAnalogBacktestRpc } from '#/lib/backtest/runAnalogBacktestRpc'
 
 export const Route = createFileRoute('/')({ component: App })
 
+const tournaments = listTournaments()
+const defaultTournament = tournaments.find((entry) => entry.id === 'valspar') ?? tournaments[0]
+
 function App() {
+  const runBacktest = useServerFn(runAnalogBacktestRpc)
+  const [selectedTournamentId, setSelectedTournamentId] = useState<TournamentId>(
+    defaultTournament.id,
+  )
+  const [selectedYear, setSelectedYear] = useState(
+    defaultTournament.years[defaultTournament.years.length - 1]?.year ??
+      new Date().getFullYear(),
+  )
+  const [result, setResult] = useState<BacktestResult | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [isLoading, setIsLoading] = useState(false)
+
+  const selectedTournament =
+    tournaments.find((entry) => entry.id === selectedTournamentId) ?? defaultTournament
+
+  useEffect(() => {
+    const latestYear =
+      selectedTournament.years[selectedTournament.years.length - 1]?.year ??
+      new Date().getFullYear()
+
+    setSelectedYear(latestYear)
+    setResult(null)
+    setError(null)
+  }, [selectedTournament])
+
+  async function handleRunBacktest() {
+    setIsLoading(true)
+    setError(null)
+
+    try {
+      const nextResult = await runBacktest({
+        data: {
+          tournamentId: selectedTournament.id,
+          targetYear: selectedYear,
+        },
+      })
+
+      startTransition(() => {
+        setResult(nextResult)
+      })
+    } catch (err) {
+      setResult(null)
+      setError(err instanceof Error ? err.message : 'Backtest failed.')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
   return (
-    <main className="page-wrap px-4 pb-8 pt-14">
-      <section className="island-shell rise-in relative overflow-hidden rounded-[2rem] px-6 py-10 sm:px-10 sm:py-14">
-        <div className="pointer-events-none absolute -left-20 -top-24 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(79,184,178,0.32),transparent_66%)]" />
-        <div className="pointer-events-none absolute -bottom-20 -right-20 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(47,106,74,0.18),transparent_66%)]" />
-        <p className="island-kicker mb-3">TanStack Start Base Template</p>
-        <h1 className="display-title mb-5 max-w-3xl text-4xl leading-[1.02] font-bold tracking-tight text-[var(--sea-ink)] sm:text-6xl">
-          Start simple, ship quickly.
+    <main className="page-wrap px-4 py-10">
+      <section className="panel rise-in rounded-[1.4rem] px-5 py-5 sm:px-7 sm:py-7">
+        <p className="eyebrow">TourIQ Tournament Analog Finder</p>
+        <h1 className="mt-3 max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl">
+          Weather analog backtests for tournament-year course setup.
         </h1>
-        <p className="mb-8 max-w-2xl text-base text-[var(--sea-ink-soft)] sm:text-lg">
-          This base starter intentionally keeps things light: two routes, clean
-          structure, and the essentials you need to build from scratch.
+        <p className="mt-4 max-w-3xl text-sm leading-7 text-[var(--ink-soft)]">
+          Start with a historical year, pull the 30-day lead-in weather plus
+          tournament week conditions, and rank same-event analogs.
         </p>
-        <div className="flex flex-wrap gap-3">
-          <a
-            href="/about"
-            className="rounded-full border border-[rgba(50,143,151,0.3)] bg-[rgba(79,184,178,0.14)] px-5 py-2.5 text-sm font-semibold text-[var(--lagoon-deep)] no-underline transition hover:-translate-y-0.5 hover:bg-[rgba(79,184,178,0.24)]"
-          >
-            About This Starter
-          </a>
-          <a
-            href="https://tanstack.com/router"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-full border border-[rgba(23,58,64,0.2)] bg-white/50 px-5 py-2.5 text-sm font-semibold text-[var(--sea-ink)] no-underline transition hover:-translate-y-0.5 hover:border-[rgba(23,58,64,0.35)]"
-          >
-            Router Guide
-          </a>
+
+        <div className="mt-8 grid gap-4 md:grid-cols-[1fr_220px_180px]">
+          <label className="field">
+            <span className="field-label">Tournament</span>
+            <select
+              value={selectedTournament.id}
+              onChange={(event) =>
+                setSelectedTournamentId(event.target.value as TournamentId)
+              }
+              className="field-input"
+            >
+              {tournaments.map((tournament) => (
+                <option key={tournament.id} value={tournament.id}>
+                  {tournament.name}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="field">
+            <span className="field-label">Target year</span>
+            <select
+              value={selectedYear}
+              onChange={(event) => setSelectedYear(Number(event.target.value))}
+              className="field-input"
+            >
+              {selectedTournament.years
+                .slice()
+                .reverse()
+                .map((entry) => (
+                  <option key={entry.year} value={entry.year}>
+                    {entry.year}
+                  </option>
+                ))}
+            </select>
+          </label>
+
+          <div className="field">
+            <span className="field-label">Run</span>
+            <button
+              type="button"
+              onClick={handleRunBacktest}
+              disabled={isLoading}
+              className="action-button"
+            >
+              {isLoading ? 'Running...' : 'Run backtest'}
+            </button>
+          </div>
         </div>
+
+        <dl className="mt-8 grid gap-3 text-sm md:grid-cols-3">
+          <Stat label="Course" value={selectedTournament.course} />
+          <Stat
+            label="Coverage"
+            value={`${selectedTournament.years[0]?.year}-${
+              selectedTournament.years[selectedTournament.years.length - 1]?.year
+            }`}
+          />
+          <Stat
+            label="Target start"
+            value={
+              selectedTournament.years.find((entry) => entry.year === selectedYear)
+                ?.startDate ?? 'Unknown'
+            }
+          />
+        </dl>
       </section>
 
-      <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          [
-            'Type-Safe Routing',
-            'Routes and links stay in sync across every page.',
-          ],
-          [
-            'Server Functions',
-            'Call server code from your UI without creating API boilerplate.',
-          ],
-          [
-            'Streaming by Default',
-            'Ship progressively rendered responses for faster experiences.',
-          ],
-          [
-            'Tailwind Native',
-            'Design quickly with utility-first styling and reusable tokens.',
-          ],
-        ].map(([title, desc], index) => (
-          <article
-            key={title}
-            className="island-shell feature-card rise-in rounded-2xl p-5"
-            style={{ animationDelay: `${index * 90 + 80}ms` }}
-          >
-            <h2 className="mb-2 text-base font-semibold text-[var(--sea-ink)]">
-              {title}
-            </h2>
-            <p className="m-0 text-sm text-[var(--sea-ink-soft)]">{desc}</p>
-          </article>
-        ))}
-      </section>
+      {error ? (
+        <section className="panel mt-6 rounded-[1.2rem] px-5 py-4 text-sm text-[var(--danger)]">
+          {error}
+        </section>
+      ) : null}
 
-      <section className="island-shell mt-8 rounded-2xl p-6">
-        <p className="island-kicker mb-2">Quick Start</p>
-        <ul className="m-0 list-disc space-y-2 pl-5 text-sm text-[var(--sea-ink-soft)]">
-          <li>
-            Edit <code>src/routes/index.tsx</code> to customize the home page.
-          </li>
-          <li>
-            Update <code>src/components/Header.tsx</code> and{' '}
-            <code>src/components/Footer.tsx</code> for brand links.
-          </li>
-          <li>
-            Add routes in <code>src/routes</code> and tweak visual tokens in{' '}
-            <code>src/styles.css</code>.
-          </li>
-        </ul>
-      </section>
+      {result ? (
+        <>
+          <section className="panel mt-6 rounded-[1.2rem] px-5 py-5">
+            <p className="eyebrow">Target profile</p>
+            <div className="mt-4 grid gap-3 md:grid-cols-4">
+              <Stat
+                label="Weighted precip"
+                value={`${result.targetProfile.weightedPrecipMm} mm`}
+              />
+              <Stat
+                label="Weighted avg temp"
+                value={`${result.targetProfile.weightedAvgTempF} F`}
+              />
+              <Stat
+                label="Tournament week precip"
+                value={`${result.targetTournamentWeek.totalPrecipMm} mm`}
+              />
+              <Stat
+                label="Tournament week avg temp"
+                value={`${result.targetTournamentWeek.avgTempF} F`}
+              />
+            </div>
+          </section>
+
+          <section className="panel mt-6 overflow-hidden rounded-[1.2rem]">
+            <div className="border-b border-[var(--line)] px-5 py-4">
+              <p className="eyebrow">Ranked analogs</p>
+              <p className="mt-2 text-sm text-[var(--ink-soft)]">
+                Same-tournament years only. Candidates failing tournament-week
+                filters are omitted.
+              </p>
+            </div>
+
+            {result.analogs.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="result-table">
+                  <thead>
+                    <tr>
+                      <th>Year</th>
+                      <th>Score</th>
+                      <th>Distance</th>
+                      <th>Precip</th>
+                      <th>Temp</th>
+                      <th>Week precip</th>
+                      <th>Week temp</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {result.analogs.map((analog) => (
+                      <AnalogRow key={analog.year} analog={analog} />
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="px-5 py-8 text-sm text-[var(--ink-soft)]">
+                No valid analog found.
+              </div>
+            )}
+          </section>
+        </>
+      ) : null}
     </main>
   )
+}
+
+function Stat({ label, value }: { label: string; value: string | number }) {
+  return (
+    <div className="stat-card">
+      <dt className="field-label">{label}</dt>
+      <dd className="mt-2 text-sm leading-6 break-words">{value}</dd>
+    </div>
+  )
+}
+
+function AnalogRow({ analog }: { analog: AnalogResult }) {
+  return (
+    <tr>
+      <td>{analog.year}</td>
+      <td>{analog.similarityScore}</td>
+      <td>{analog.distance}</td>
+      <td>
+        {analog.preWeightedPrecipMm} mm
+        <span className="cell-delta">
+          {formatSignedValue(analog.targetDiff.preWeightedPrecipMm)} mm
+        </span>
+      </td>
+      <td>
+        {analog.preWeightedAvgTempF} F
+        <span className="cell-delta">
+          {formatSignedValue(analog.targetDiff.preWeightedAvgTempF)} F
+        </span>
+      </td>
+      <td>
+        {analog.tournamentWeekPrecipMm} mm
+        <span className="cell-delta">
+          {formatSignedValue(analog.targetDiff.tournamentWeekPrecipMm)} mm
+        </span>
+      </td>
+      <td>
+        {analog.tournamentWeekAvgTempF} F
+        <span className="cell-delta">
+          {formatSignedValue(analog.targetDiff.tournamentWeekAvgTempF)} F
+        </span>
+      </td>
+    </tr>
+  )
+}
+
+function formatSignedValue(value: number) {
+  return value > 0 ? `+${value}` : String(value)
 }

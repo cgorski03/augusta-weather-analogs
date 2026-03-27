@@ -35,12 +35,6 @@ export async function fetchTournamentYearWeather(
     )
   }
 
-  const dates = buildDateRange(
-    Number(daily.time()),
-    Number(daily.timeEnd()),
-    daily.interval(),
-    response.utcOffsetSeconds(),
-  )
   const precipValues = daily.variables(0)?.valuesArray()
   const tempValues = daily.variables(1)?.valuesArray()
 
@@ -49,6 +43,8 @@ export async function fetchTournamentYearWeather(
       `Open-Meteo daily variables were incomplete for ${tournament.id} ${year}.`,
     )
   }
+
+  const dates = buildDateRange(preTournamentStartDate, precipValues.length)
 
   const weatherDays = dates.map<WeatherDay>((date, index) => ({
     date,
@@ -93,19 +89,11 @@ export async function fetchTournamentYearWeather(
   } satisfies TournamentYearWeather
 }
 
-function buildDateRange(
-  startUnixSeconds: number,
-  endUnixSeconds: number,
-  intervalSeconds: number,
-  utcOffsetSeconds: number,
-) {
-  const length = (endUnixSeconds - startUnixSeconds) / intervalSeconds
+function buildDateRange(startDate: string, length: number) {
+  const startDateValue = new Date(`${startDate}T00:00:00Z`)
 
   return Array.from({ length }, (_, index) => {
-    const currentUnixSeconds = startUnixSeconds + index * intervalSeconds
-    return new Date((currentUnixSeconds + utcOffsetSeconds) * 1000)
-      .toISOString()
-      .slice(0, 10)
+    return formatDateOnly(addDays(startDateValue, index))
   })
 }
 
