@@ -14,7 +14,11 @@ function validateInput(input: unknown): RunAnalogBacktestInput {
 
   const candidate = input as Partial<RunAnalogBacktestInput>
 
-  if (candidate.tournamentId !== 'valspar' && candidate.tournamentId !== 'houston') {
+  if (
+    candidate.tournamentId !== 'valspar' &&
+    candidate.tournamentId !== 'houston' &&
+    candidate.tournamentId !== 'masters'
+  ) {
     throw new Error('Invalid tournament selection.')
   }
 

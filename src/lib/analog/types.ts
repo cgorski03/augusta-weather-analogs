@@ -1,4 +1,4 @@
-export type TournamentId = 'valspar' | 'houston'
+export type TournamentId = 'valspar' | 'houston' | 'masters'
 
 export interface TournamentYearConfig {
   year: number
@@ -75,4 +75,3 @@ export interface BacktestResult {
   targetTournamentWeek: TournamentWeekSummary
   analogs: AnalogResult[]
 }
-

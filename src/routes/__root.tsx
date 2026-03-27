@@ -1,6 +1,7 @@
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
+import { QueryProvider } from '#/components/providers/QueryProvider'
 
 import appCss from '../styles.css?url'
 
@@ -35,7 +36,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body className="min-h-screen bg-background font-mono text-foreground antialiased [overflow-wrap:anywhere]">
-        {children}
+        <QueryProvider>{children}</QueryProvider>
         <TanStackDevtools
           config={{
             position: 'bottom-right',
