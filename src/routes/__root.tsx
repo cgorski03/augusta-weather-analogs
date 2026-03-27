@@ -34,7 +34,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body className="font-sans antialiased [overflow-wrap:anywhere]">
+      <body className="min-h-screen bg-background font-mono text-foreground antialiased [overflow-wrap:anywhere]">
         {children}
         <TanStackDevtools
           config={{

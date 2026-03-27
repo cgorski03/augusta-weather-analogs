@@ -52,8 +52,19 @@ export async function fetchTournamentYearWeather(
     tempHighF: round(tempValues[index] ?? 0),
   }))
 
-  const preTournament = weatherDays
-    .filter((day) => day.date < startDate)
+  const expectedTotalDays =
+    ANALOG_CONFIG.preTournamentWindowDays + ANALOG_CONFIG.tournamentWeekDays
+
+  if (weatherDays.length < expectedTotalDays) {
+    throw new Error(
+      `Expected at least ${expectedTotalDays} total weather days for ${tournament.id} ${year}, received ${weatherDays.length}.`,
+    )
+  }
+
+  const trimmedWeatherDays = weatherDays.slice(0, expectedTotalDays)
+
+  const preTournament = trimmedWeatherDays
+    .slice(0, ANALOG_CONFIG.preTournamentWindowDays)
     .map((day) => ({
       ...day,
       daysOut: differenceInCalendarDays(
@@ -63,7 +74,9 @@ export async function fetchTournamentYearWeather(
     }))
     .sort((left, right) => right.daysOut - left.daysOut)
 
-  const tournamentWeek = weatherDays.filter((day) => day.date >= startDate)
+  const tournamentWeek = trimmedWeatherDays.slice(
+    ANALOG_CONFIG.preTournamentWindowDays,
+  )
 
   if (preTournament.length !== ANALOG_CONFIG.preTournamentWindowDays) {
     throw new Error(
