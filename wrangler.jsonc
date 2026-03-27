@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "masters-analogs",
+  "compatibility_date": "2025-09-02",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "@tanstack/react-start/server-entry",
+  "workers-dev": true,
+  "routes": [
+    {
+      "pattern": "augusta-analogs.colingorski.com",
+      "custom_domain": true
+    }
+  ]
+}

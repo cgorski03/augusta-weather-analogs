@@ -64,6 +64,8 @@ export interface AnalogResult {
   year: number;
   similarityScore: number;
   distance: number;
+  conditioningDistance: number;
+  playabilityDistance: number;
   preWeightedPrecipMm: number;
   preWeightedAvgTempF: number;
   tournamentWeekPrecipMm: number;

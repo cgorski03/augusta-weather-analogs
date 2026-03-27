@@ -79,7 +79,7 @@ export function computeAnalogs(
             config.precipDistanceNormalizerMm
           : Math.abs(precipDeltaMm * config.drierCandidatePenalty) /
             config.precipDistanceNormalizerMm;
-      const tempDistance =
+      const preTournamentTempDistance =
         Math.abs(
           candidateProfile.weightedAvgTempF - targetProfile.weightedAvgTempF,
         ) / config.tempDistanceNormalizerF;
@@ -92,11 +92,25 @@ export function computeAnalogs(
       const tournamentWeekWindDiff = round(
         candidateWeek.avgWindMph - targetWeek.avgWindMph,
       );
+      const tournamentWeekPrecipDistance =
+        Math.abs(tournamentWeekPrecipDiff) /
+        config.tournamentWeekPrecipDistanceNormalizerMm;
+      const tournamentWeekTempDistance =
+        Math.abs(tournamentWeekTempDiff) /
+        config.tournamentWeekTempDistanceNormalizerF;
       const windDistance =
         Math.abs(tournamentWeekWindDiff) / config.windDistanceNormalizerMph;
-      const distance = Math.sqrt(
-        precipDistance ** 2 + tempDistance ** 2 + windDistance ** 2,
+      const conditioningDistance = Math.sqrt(
+        precipDistance ** 2 + preTournamentTempDistance ** 2,
       );
+      const playabilityDistance = Math.sqrt(
+        tournamentWeekPrecipDistance ** 2 +
+          tournamentWeekTempDistance ** 2 +
+          windDistance ** 2,
+      );
+      const distance =
+        conditioningDistance * config.conditioningDistanceWeight +
+        playabilityDistance * config.playabilityDistanceWeight;
       const exclusionReasons = [];
 
       if (
@@ -128,6 +142,8 @@ export function computeAnalogs(
         year: candidate.year,
         similarityScore: round(100 / (1 + distance)),
         distance: round(distance),
+        conditioningDistance: round(conditioningDistance),
+        playabilityDistance: round(playabilityDistance),
         preWeightedPrecipMm: candidateProfile.weightedPrecipMm,
         preWeightedAvgTempF: candidateProfile.weightedAvgTempF,
         tournamentWeekPrecipMm: candidateWeek.totalPrecipMm,

@@ -34,12 +34,23 @@ export function BacktestControls({
           Masters Analog Finder
         </p>
         <CardTitle className="text-3xl leading-tight font-semibold tracking-tight text-foreground sm:text-4xl">
-          Augusta weather analogs for tournament-year course setup.
+          Augusta weather analogs, given tournament-year
         </CardTitle>
         <CardDescription className="max-w-3xl text-sm leading-7 text-muted-foreground">
-          A single-tournament proof of concept focused on Augusta National:
-          pull the 30-day lead-in weather plus tournament week conditions, then
-          rank historical Masters editions as analogs.
+          A single-tournament proof of concept focused on Augusta National: pull
+          the 30-day lead-in weather plus tournament week conditions, then rank
+          historical Masters editions as analogs.
+        </CardDescription>
+        <CardDescription className="text-sm text-muted-foreground">
+          Source:{" "}
+          <a
+            href="https://github.com/cgorski03/augusta-weather-analogs"
+            target="_blank"
+            rel="noreferrer"
+            className="text-primary underline underline-offset-4"
+          >
+            github.com/cgorski03/augusta-weather-analogs
+          </a>
         </CardDescription>
       </CardHeader>
 
