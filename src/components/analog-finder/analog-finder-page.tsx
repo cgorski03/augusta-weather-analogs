@@ -1,67 +1,48 @@
-import { useState } from 'react'
-import { Card, CardContent } from '#/components/ui/card'
-import { listTournaments } from '#/lib/analog/metadata'
-import type { TournamentConfig, TournamentId } from '#/lib/analog/types'
-import { useAnalogBacktestMutation } from '#/hooks/useAnalogBacktestMutation'
-import { BacktestControls } from './backtest-controls'
-import { BacktestResults } from './backtest-results'
-import { BacktestSummary } from './backtest-summary'
-
-const tournaments = listTournaments()
-const defaultTournament = tournaments.find((entry) => entry.id === 'valspar') ?? tournaments[0]
+import { useState } from "react";
+import { Card, CardContent } from "#/components/ui/card";
+import { getTournament } from "#/lib/analog/metadata";
+import type { TournamentConfig } from "#/lib/analog/types";
+import { useAnalogBacktestMutation } from "#/hooks/useAnalogBacktestMutation";
+import { BacktestControls } from "./backtest-controls";
+import { BacktestResults } from "./backtest-results";
+import { BacktestSummary } from "./backtest-summary";
 
 type SelectionState = {
-  tournamentId: TournamentId
-  targetYear: number
-}
+  targetYear: number;
+};
+
+const mastersTournament = getTournament("masters");
 
 export function AnalogFinderPage() {
   const [selection, setSelection] = useState<SelectionState>(() =>
-    getDefaultSelection(defaultTournament),
-  )
-  const backtestMutation = useAnalogBacktestMutation()
-
-  const selectedTournament =
-    tournaments.find((entry) => entry.id === selection.tournamentId) ??
-    defaultTournament
-
-  function handleTournamentChange(nextTournamentId: TournamentId) {
-    const nextTournament = tournaments.find((entry) => entry.id === nextTournamentId)
-
-    if (!nextTournament) {
-      return
-    }
-
-    setSelection(getDefaultSelection(nextTournament))
-    backtestMutation.reset()
-  }
+    getDefaultSelection(mastersTournament),
+  );
+  const backtestMutation = useAnalogBacktestMutation();
 
   function handleYearChange(nextYear: number) {
-    setSelection((current) => ({
-      ...current,
-      targetYear: nextYear,
-    }))
-    backtestMutation.reset()
+    setSelection({ targetYear: nextYear });
+    backtestMutation.reset();
   }
 
   function handleRun() {
-    backtestMutation.mutate(selection)
+    backtestMutation.mutate({
+      tournamentId: mastersTournament.id,
+      targetYear: selection.targetYear,
+    });
   }
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6">
       <BacktestControls
-        tournaments={tournaments}
-        selectedTournament={selectedTournament}
+        selectedTournament={mastersTournament}
         selectedYear={selection.targetYear}
         isPending={backtestMutation.isPending}
-        onTournamentChange={handleTournamentChange}
         onYearChange={handleYearChange}
         onRun={handleRun}
       />
 
       <BacktestSummary
-        selectedTournament={selectedTournament}
+        selectedTournament={mastersTournament}
         selectedYear={selection.targetYear}
         result={backtestMutation.data}
       />
@@ -76,15 +57,13 @@ export function AnalogFinderPage() {
 
       <BacktestResults result={backtestMutation.data} />
     </main>
-  )
+  );
 }
 
 function getDefaultSelection(tournament: TournamentConfig): SelectionState {
   return {
-    tournamentId: tournament.id,
     targetYear:
       tournament.years[tournament.years.length - 1]?.year ??
       new Date().getFullYear(),
-  }
+  };
 }
-

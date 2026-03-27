@@ -37,7 +37,7 @@
         { "year": 2022, "startDate": "2022-11-10" },
         { "year": 2023, "startDate": "2023-11-09" },
         { "year": 2024, "startDate": "2024-03-28" },
-        { "year": 2025, "startDate": "2024-03-26" }
+        { "year": 2025, "startDate": "2025-03-27" }
       ]
     },
     {
@@ -48,6 +48,18 @@
       "longitude": -82.0105,
       "timezone": "America/New_York",
       "years": [
+        { "year": 2000, "startDate": "2000-04-06" },
+        { "year": 2001, "startDate": "2001-04-05" },
+        { "year": 2002, "startDate": "2002-04-11" },
+        { "year": 2003, "startDate": "2003-04-10" },
+        { "year": 2004, "startDate": "2004-04-08" },
+        { "year": 2005, "startDate": "2005-04-07" },
+        { "year": 2006, "startDate": "2006-04-06" },
+        { "year": 2007, "startDate": "2007-04-05" },
+        { "year": 2008, "startDate": "2008-04-10" },
+        { "year": 2009, "startDate": "2009-04-09" },
+        { "year": 2010, "startDate": "2010-04-08" },
+        { "year": 2011, "startDate": "2011-04-07" },
         { "year": 2012, "startDate": "2012-04-05" },
         { "year": 2013, "startDate": "2013-04-11" },
         { "year": 2014, "startDate": "2014-04-10" },
@@ -62,6 +74,30 @@
         { "year": 2023, "startDate": "2023-04-06" },
         { "year": 2024, "startDate": "2024-04-11" },
         { "year": 2025, "startDate": "2025-04-10" }
+      ]
+    },
+    {
+      "id": "travelers",
+      "name": "Travelers Championship",
+      "course": "TPC River Highlands",
+      "latitude": 41.6322,
+      "longitude": -72.6403,
+      "timezone": "America/New_York",
+      "years": [
+        { "year": 2012, "startDate": "2012-06-21" },
+        { "year": 2013, "startDate": "2013-06-20" },
+        { "year": 2014, "startDate": "2014-06-19" },
+        { "year": 2015, "startDate": "2015-06-25" },
+        { "year": 2016, "startDate": "2016-08-04" },
+        { "year": 2017, "startDate": "2017-06-22" },
+        { "year": 2018, "startDate": "2018-06-21" },
+        { "year": 2019, "startDate": "2019-06-20" },
+        { "year": 2020, "startDate": "2020-06-25" },
+        { "year": 2021, "startDate": "2021-06-24" },
+        { "year": 2022, "startDate": "2022-06-23" },
+        { "year": 2023, "startDate": "2023-06-22" },
+        { "year": 2024, "startDate": "2024-06-20" },
+        { "year": 2025, "startDate": "2025-06-19" }
       ]
     }
   ]

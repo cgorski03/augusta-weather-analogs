@@ -1,15 +1,17 @@
 export const ANALOG_CONFIG = {
   preTournamentWindowDays: 30,
   tournamentWeekDays: 4,
-  recentWeightDays: 14,
-  recentWeight: 2,
+  recentWeightDays: 10,
+  recentWeight: 2.3,
   earlyWeight: 1,
   wetterCandidatePenalty: 1.5,
   drierCandidatePenalty: 1,
   precipDistanceNormalizerMm: 40,
   tempDistanceNormalizerF: 10,
-  tournamentWeekPrecipThresholdMm: 15,
-  tournamentWeekTempThresholdF: 10,
+  windDistanceNormalizerMph: 4,
+  tournamentWeekPrecipThresholdMm: 10,
+  tournamentWeekTempThresholdF: 15,
+  tournamentWeekWindThresholdMph: 4,
   archiveApiUrl: "https://archive-api.open-meteo.com/v1/archive",
 } as const;
 

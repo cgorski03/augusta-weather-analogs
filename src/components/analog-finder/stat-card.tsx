@@ -1,11 +1,11 @@
-import { Card, CardContent } from '#/components/ui/card'
+import { Card, CardContent } from "#/components/ui/card";
 
 export function StatCard({
   label,
   value,
 }: {
-  label: string
-  value: string | number
+  label: string;
+  value: string | number;
 }) {
   return (
     <Card className="rounded-md border-border bg-card/95 shadow-[0_16px_40px_rgba(15,77,50,0.04)]">
@@ -18,6 +18,5 @@ export function StatCard({
         </dd>
       </CardContent>
     </Card>
-  )
+  );
 }
-

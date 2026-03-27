@@ -3,22 +3,22 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-} from '#/components/ui/card'
-import type { BacktestResult, TournamentConfig } from '#/lib/analog/types'
-import { StatCard } from './stat-card'
+} from "#/components/ui/card";
+import type { BacktestResult, TournamentConfig } from "#/lib/analog/types";
+import { StatCard } from "./stat-card";
 
 export function BacktestSummary({
   selectedTournament,
   selectedYear,
   result,
 }: {
-  selectedTournament: TournamentConfig
-  selectedYear: number
-  result: BacktestResult | undefined
+  selectedTournament: TournamentConfig;
+  selectedYear: number;
+  result: BacktestResult | undefined;
 }) {
   const selectedYearEntry = selectedTournament.years.find(
     (entry) => entry.year === selectedYear,
-  )
+  );
 
   return (
     <>
@@ -30,7 +30,10 @@ export function BacktestSummary({
             selectedTournament.years[selectedTournament.years.length - 1]?.year
           }`}
         />
-        <StatCard label="Target start" value={selectedYearEntry?.startDate ?? 'Unknown'} />
+        <StatCard
+          label="Target start"
+          value={selectedYearEntry?.startDate ?? "Unknown"}
+        />
       </section>
 
       {result ? (
@@ -40,15 +43,15 @@ export function BacktestSummary({
               Target year profile
             </p>
             <CardDescription className="max-w-4xl text-sm leading-6 text-muted-foreground">
-              These values describe the selected year only. They are the baseline
-              the analog table compares against below.
+              These values describe the selected year only. They are the
+              baseline the analog table compares against below.
             </CardDescription>
             <CardDescription className="max-w-4xl text-sm leading-6 text-muted-foreground">
-              Weighted precip uses the 30 days before round 1, with days 1-14
-              counted twice and days 15-30 counted once.
+              Weighted precip uses the 30 days before round 1, with days 1-10
+              counted twice and days 11-30 counted once.
             </CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-4 pt-6 md:grid-cols-4">
+          <CardContent className="grid gap-4 pt-6 md:grid-cols-5">
             <StatCard
               label="Weighted precip"
               value={`${result.targetProfile.weightedPrecipMm} mm`}
@@ -65,9 +68,13 @@ export function BacktestSummary({
               label="Tournament week avg temp"
               value={`${result.targetTournamentWeek.avgTempF} F`}
             />
+            <StatCard
+              label="Tournament week avg wind"
+              value={`${result.targetTournamentWeek.avgWindMph} mph`}
+            />
           </CardContent>
         </Card>
       ) : null}
     </>
-  )
+  );
 }

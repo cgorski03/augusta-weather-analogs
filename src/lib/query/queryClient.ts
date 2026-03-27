@@ -1,4 +1,4 @@
-import { QueryClient } from '@tanstack/react-query'
+import { QueryClient } from "@tanstack/react-query";
 
 export function createQueryClient() {
   return new QueryClient({
@@ -11,6 +11,5 @@ export function createQueryClient() {
         retry: 0,
       },
     },
-  })
+  });
 }
-
